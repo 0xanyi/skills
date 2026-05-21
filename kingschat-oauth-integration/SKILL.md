@@ -1,11 +1,18 @@
 ---
 name: kingschat-oauth-integration
-description: Add "Sign in with KingsChat" to a Next.js + NextAuth app. KingsChat uses a non-standard OAuth flow (direct token delivery via POST formData, no code exchange). Self-contained — ready-to-copy template files and full reference docs are bundled in this skill folder.
+description: Add "Sign in with KingsChat" to a web app. KingsChat uses a non-standard OAuth flow (direct token delivery via POST formData, no code exchange). Templates target Next.js + NextAuth; SvelteKit adaptation guide is bundled, and the OAuth flow itself is framework-agnostic.
 ---
 
 # KingsChat OAuth Integration
 
-KingsChat does **not** implement standard OAuth 2.0 web flow. Don't use NextAuth's OAuth provider — it will return `406 Not Acceptable`. Instead, mirror what the KingsChat web SDK does: redirect to `accounts.kingsch.at` with `post_redirect=true`, accept the tokens via a POST callback, fetch the profile, and bridge into NextAuth via a Credentials provider.
+KingsChat does **not** implement standard OAuth 2.0 web flow. Don't use NextAuth's OAuth provider — it will return `406 Not Acceptable`. Instead, mirror what the KingsChat web SDK does: redirect to `accounts.kingsch.at` with `post_redirect=true`, accept the tokens via a POST callback, fetch the profile, and create a session in whatever auth lib your app uses.
+
+## Framework support
+
+- **The OAuth flow itself is framework-agnostic** (HTTP redirects, POST formData parsing, profile fetch, user upsert). Same pattern works in Next.js, SvelteKit, Remix, Express, Hono, etc.
+- **Templates in this skill target Next.js App Router + NextAuth.** They include the `KINGSCHAT_TEMP_AUTH_` Credentials-provider bridge needed to plug into NextAuth.
+- **SvelteKit users:** see `reference/sveltekit-adaptation.md`. In SvelteKit (Lucia / Auth.js / hand-rolled cookies) you can write the session cookie **directly** from the bridge route — the temp-auth-token trick and HTML interstitial both go away.
+- **Other frameworks:** see `reference/integration-deep-dive.md` §9. Three swaps: route handler shape, session primitive, templating engine.
 
 ## What's in this skill
 
@@ -15,8 +22,9 @@ kingschat-oauth-integration/
 ├── reference/
 │   ├── upstream-implementation-guide.md              ← long-form, original source
 │   ├── integration-deep-dive.md                      ← the "why", state machine, fixes
+│   ├── sveltekit-adaptation.md                       ← SvelteKit equivalents (Lucia/Auth.js/raw)
 │   └── troubleshooting.md                            ← historical errors + resolutions
-└── templates/                                        ← copy these into a new Next.js app
+└── templates/                                        ← Next.js + NextAuth
     ├── .env.example
     ├── prisma-fragment.prisma
     ├── lib/auth-credentials-branch.ts                ← snippet to paste into your auth.ts

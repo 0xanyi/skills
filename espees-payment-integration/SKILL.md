@@ -1,11 +1,18 @@
 ---
 name: espees-payment-integration
-description: Integrate the ESPEES merchant payment gateway (api.espees.org) into a web app — create payment, redirect to hosted payment page, confirm transaction, and reconcile with order/payment records. Self-contained: ready-to-copy template files and full reference docs are bundled in this skill folder.
+description: Integrate the ESPEES merchant payment gateway (api.espees.org) into a web app — create payment, redirect to hosted payment page, confirm transaction, and reconcile with order/payment records. Templates are Next.js App Router, but the core client is framework-agnostic; SvelteKit adaptation guide is bundled.
 ---
 
 # ESPEES Payment Integration
 
 Use this skill when adding ESPEES payments to a new application. ESPEES is a hosted-checkout gateway: create a "product" via API, redirect the user to a payment page, then poll a confirm endpoint to update your order. There is **no webhook** — confirm is the only authoritative signal.
+
+## Framework support
+
+- **`templates/lib/espees-api.ts` is framework-agnostic.** Pure `fetch` + env vars. Drop it into any Node-based stack (Next.js, SvelteKit, Express, Hono, Bun, Remix, NestJS…).
+- **The rest of the templates are Next.js App Router.** They demonstrate the full pattern; for other frameworks you translate route handlers and components but keep `espees-api.ts` unchanged.
+- **SvelteKit users:** see `reference/sveltekit-adaptation.md` for line-by-line equivalents (`+server.ts` routes, `.svelte` components, `$env` imports).
+- **Other frameworks:** see `reference/integration-deep-dive.md` §7 for the porting recipe (three swaps: route handler shape, auth check, success-page renderer).
 
 ## What's in this skill
 
@@ -14,11 +21,12 @@ espees-payment-integration/
 ├── SKILL.md                              ← you are here (quick reference)
 ├── reference/
 │   ├── espees-merchant-apis.md           ← raw upstream API spec (verbatim)
-│   └── integration-deep-dive.md          ← state machine, edge cases, going-live checklist
-└── templates/                            ← copy these straight into a new Next.js app
+│   ├── integration-deep-dive.md          ← state machine, edge cases, going-live checklist
+│   └── sveltekit-adaptation.md           ← SvelteKit equivalents for the Next.js templates
+└── templates/                            ← Next.js App Router (lib/espees-api.ts is portable)
     ├── .env.example
     ├── prisma-fragment.prisma
-    ├── lib/espees-api.ts                 ← the only ESPEES client
+    ├── lib/espees-api.ts                 ← the only ESPEES client — works anywhere
     ├── api/payments/espees/initiate/route.ts
     ├── api/payments/espees/confirm/route.ts
     ├── components/payments/EspeesPayButton.tsx
