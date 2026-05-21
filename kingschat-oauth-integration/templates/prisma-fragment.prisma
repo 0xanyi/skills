@@ -1,0 +1,30 @@
+// Add these fields to your existing User model.
+// passwordHash must be nullable (or default to "") because OAuth-only users never set one.
+
+model User {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  firstName         String?  @map("first_name")
+  lastName          String?  @map("last_name")
+  passwordHash      String?  @map("password_hash")
+  role              UserRole @default(USER)
+  isVerified        Boolean  @default(false) @map("is_verified")
+  avatar            String?
+
+  // --- KingsChat integration fields ---
+  kingsChatId       String?  @unique @map("kings_chat_id")
+  kingsChatUsername String?  @map("kings_chat_username")
+  // ------------------------------------
+
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  FINANCE_ADMIN
+  SUPER_ADMIN
+}

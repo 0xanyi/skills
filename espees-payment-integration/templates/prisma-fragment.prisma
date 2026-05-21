@@ -1,0 +1,30 @@
+// Add these to your existing Payment model. The first 4 ESPEES fields are required by the
+// confirm route; the others are recorded for auditing.
+
+model Payment {
+  id                        String        @id @default(cuid())
+  orderId                   String        @unique @map("order_id")
+  paymentStatus             PaymentStatus @default(PENDING) @map("payment_status")
+
+  // --- ESPEES integration fields ---
+  espeesPaymentRef          String?       @unique @map("espees_payment_ref")
+  espeesTransactionStatus   String?       @map("espees_transaction_status")
+  espeesStatusDetails       String?       @map("espees_status_details")
+  espeesTransactionDate     DateTime?     @map("espees_transaction_date")
+  espeesCustomerUsername    String?       @map("espees_customer_username")
+  // ---------------------------------
+
+  createdAt                 DateTime      @default(now()) @map("created_at")
+  updatedAt                 DateTime      @updatedAt @map("updated_at")
+
+  order                     Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+enum PaymentStatus {
+  PENDING
+  UPLOADED
+  VERIFIED
+  REJECTED
+}
